@@ -43,3 +43,19 @@ app.after_request(anexar_mensagens_flash)
 @app.route("/")
 def inicio():
     return render_template("index.html")
+
+
+@app.route("/login")
+def pagina_login():
+    return render_template("components/login.html")
+
+
+@app.route("/cadastro")
+def pagina_cadastro():
+    return render_template("components/cadastro.html")
+
+
+@app.route("/painel")
+def pagina_painel():
+    return render_template("painel.html")
+

@@ -20,15 +20,11 @@ const estado = {
 };
 
 const elementos = {
-    telaLogin: document.getElementById("tela-login"),
-    formLogin: document.getElementById("form-login"),
-    telaCadastro: document.getElementById("tela-cadastro"),
-    formCadastro: document.getElementById("form-cadastro"),
     layout: document.getElementById("layout"),
     areaUsuario: document.getElementById("area-usuario"),
     nomeUsuario: document.getElementById("nome-usuario"),
     botaoSair: document.getElementById("btn-sair"),
-    linksMenu: document.querySelectorAll(".menu-lateral a"),
+    linksMenu: document.querySelectorAll(".navegacao-painel [data-pagina]"),
     conteudo: document.getElementById("conteudo"),
     indicador: document.getElementById("indicador-carregando"),
     notificacoes: document.getElementById("notificacoes")
@@ -422,7 +418,6 @@ async function removerPrato({ id }) {
         renderizar();
     }
 }
-
 // =========================
 // PÁGINA: CARDÁPIO (CLIENTE)
 // =========================
@@ -653,7 +648,6 @@ function paginaReservas() {
     return `
         ${cabecalho("📅 Reservas de Bancadas", "Agende as bancadas e evite conflitos de horário.")}
 
-
         <form class="painel" data-formulario="reserva" novalidate>
             <h3>➕ Nova Reserva</h3>
 
@@ -701,7 +695,6 @@ function paginaReservas() {
                 ➕ Adicionar Reserva
             </button>
         </form>
-
 
         <div class="tabela-container">
             <table>
@@ -780,7 +773,6 @@ async function removerReserva({ id }) {
         renderizar();
     }
 }
-
 // =========================
 // PÁGINA: ESTOQUE
 // =========================
@@ -1106,58 +1098,17 @@ async function abrirPagina(pagina) {
 }
 
 // =========================
-// LOGIN E SESSÃO
+// SESSÃO DO USUÁRIO
 // =========================
-
-function mostrarTelaCadastro() {
-    elementos.telaLogin.hidden = true;
-    elementos.telaCadastro.hidden = false;
-    elementos.layout.hidden = true;
-    elementos.areaUsuario.hidden = true;
-
-    document.getElementById("cadastro-nome").focus();
-}
-
-function voltarParaLogin() {
-    elementos.telaCadastro.hidden = true;
-    elementos.telaLogin.hidden = false;
-
-    document.getElementById("login-email").focus();
-}
-
-async function cadastrarCliente(evento) {
-    evento.preventDefault();
-
-    const dados = Object.fromEntries(
-        new FormData(elementos.formCadastro)
-    );
-
-    const cadastrou = await executar(async () => {
-        const resposta = await Api.cadastrarCliente(dados);
-
-        notificar(resposta.mensagem, "success");
-
-        elementos.formCadastro.reset();
-        elementos.formLogin.elements.email.value = dados.email;
-
-        voltarParaLogin();
-    });
-}
-
-function mostrarTelaLogin() {
-    elementos.layout.hidden = true;
-    elementos.areaUsuario.hidden = true;
-    elementos.telaLogin.hidden = false;
-    document.getElementById("login-email").focus();
-}
 
 function iniciarPainel() {
     const { usuario } = estado;
 
-    elementos.telaLogin.hidden = true;
     elementos.layout.hidden = false;
     elementos.areaUsuario.hidden = false;
-    elementos.nomeUsuario.textContent = `👤 ${usuario.nome} (${usuario.rotuloPerfil})`;
+
+    elementos.nomeUsuario.textContent =
+        `👤 ${usuario.nome} (${usuario.rotuloPerfil})`;
 
     elementos.linksMenu.forEach(link => {
         link.hidden = !usuario.podeAcessar(link.dataset.pagina);
@@ -1168,31 +1119,12 @@ function iniciarPainel() {
 
 function encerrarSessao() {
     pararAtualizacaoAutomatica();
+
     estado.usuario = null;
     estado.pagina = null;
     estado.carrinho.limpar();
-    mostrarTelaLogin();
-}
 
-async function entrar(evento) {
-    evento.preventDefault();
-
-    const email = elementos.formLogin.elements.email.value.trim();
-    const senha = elementos.formLogin.elements.senha.value;
-
-    if (!email || !senha) {
-        notificar("Preencha email e senha.", "error");
-        return;
-    }
-
-    const entrou = await executar(async () => {
-        estado.usuario = await Api.entrar(email, senha);
-    });
-
-    if (entrou) {
-        elementos.formLogin.reset();
-        iniciarPainel();
-    }
+    window.location.href = "/login";
 }
 
 async function sair() {
@@ -1200,13 +1132,21 @@ async function sair() {
         return;
     }
 
-    if (await executar(Api.sair)) {
-        encerrarSessao();
+    const saiu = await executar(() => Api.sair());
+
+    if (saiu) {
+        pararAtualizacaoAutomatica();
+
+        estado.usuario = null;
+        estado.pagina = null;
+        estado.carrinho.limpar();
+
+        window.location.href = "/";
     }
 }
 
 // =========================
-// EVENTOS
+// EVENTOS DO PAINEL
 // =========================
 
 const ACOES = {
@@ -1232,6 +1172,7 @@ const FORMULARIOS = {
     "ajuste-estoque": ajustarEstoque
 };
 
+// Cliques nos botões das páginas internas
 elementos.conteudo.addEventListener("click", evento => {
     const botao = evento.target.closest("[data-acao]");
 
@@ -1240,6 +1181,7 @@ elementos.conteudo.addEventListener("click", evento => {
     }
 });
 
+// Envios dos formulários internos
 elementos.conteudo.addEventListener("submit", evento => {
     const tratar = FORMULARIOS[evento.target.dataset.formulario];
 
@@ -1249,6 +1191,7 @@ elementos.conteudo.addEventListener("submit", evento => {
     }
 });
 
+// Navegação lateral
 elementos.linksMenu.forEach(link => {
     link.addEventListener("click", evento => {
         evento.preventDefault();
@@ -1256,20 +1199,14 @@ elementos.linksMenu.forEach(link => {
     });
 });
 
-elementos.formLogin.addEventListener("submit", entrar);
-
-elementos.formCadastro.addEventListener("submit", cadastrarCliente);
-
-document.getElementById("btn-ir-cadastro")
-    .addEventListener("click", mostrarTelaCadastro);
-
-document.getElementById("btn-voltar-login")
-    .addEventListener("click", voltarParaLogin);
-    
+// Botão sair
 elementos.botaoSair.addEventListener("click", sair);
 
+// Mensagens da API
 Api.aoReceberMensagens(mensagens => {
-    mensagens.forEach(({ categoria, texto }) => notificar(texto, categoria));
+    mensagens.forEach(({ categoria, texto }) => {
+        notificar(texto, categoria);
+    });
 });
 
 // =========================
@@ -1277,15 +1214,20 @@ Api.aoReceberMensagens(mensagens => {
 // =========================
 
 async function iniciar() {
-    await executar(async () => {
+    const carregou = await executar(async () => {
         estado.usuario = await Api.buscarUsuarioAtual();
     });
 
-    if (estado.usuario) {
-        iniciarPainel();
-    } else {
-        mostrarTelaLogin();
+    if (!carregou) {
+        return;
     }
+
+    if (!estado.usuario) {
+        window.location.href = "/login";
+        return;
+    }
+
+    iniciarPainel();
 }
 
 iniciar();

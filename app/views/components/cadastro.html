@@ -1,16 +1,26 @@
-<main class="tela-autenticacao" id="tela-cadastro" hidden>
+
+{% extends "base.html" %}
+
+{% block titulo %}Criar conta | Sabor & Clic{% endblock %}
+
+{% block conteudo %}
+
+<main class="tela-autenticacao" id="tela-cadastro">
 
     <section class="autenticacao-card">
 
-        <a href="#" class="voltar-home" id="btn-cadastro-home">
+        <a href="/" class="voltar-home">
             ← Voltar ao início
         </a>
 
         <div class="autenticacao-cabecalho">
             <span class="marca-icone">S&C</span>
-            <h1>Crie sua conta</h1>
-            <p>Preencha os dados para começar.</p>
+            <h1>Crie sua conta!</h1>
+            <p>Comece a organizar seu restaurante com a gente.</p>
         </div>
+
+        <div id="notificacoes" class="notificacoes"
+             aria-live="polite"></div>
 
         <form id="form-cadastro">
 
@@ -61,22 +71,28 @@
                     placeholder="Digite seu endereço">
             </div>
 
-            <button type="submit" class="btn btn-primary btn-bloco">
-                Criar conta
+            <button type="submit"
+                    class="btn btn-primary btn-bloco">
+                Criar minha conta
             </button>
 
         </form>
 
         <div class="autenticacao-rodape">
-            <p>Já tem uma conta?</p>
-
-            <button type="button"
-                    class="link-botao"
-                    id="btn-voltar-login">
-                Voltar para o login
-            </button>
+            <p>Já possui uma conta?</p>
+            <a href="/login" class="link-botao">
+                Fazer login
+            </a>
         </div>
 
     </section>
 
 </main>
+
+{% endblock %}
+
+{% block scripts %}
+<script type="module"
+        src="{{ url_for('static', filename='js/auth.js') }}">
+</script>
+{% endblock %}

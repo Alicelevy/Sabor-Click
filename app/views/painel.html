@@ -1,8 +1,38 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Painel | Sabor & Clic{% endblock %}
+
+{% block conteudo %}
+
+<header class="topo" id="topo">
+    <a href="/" class="marca" aria-label="Sabor & Clic - Início">
+        <span class="marca-icone">S&C</span>
+        <span>Sabor <strong>& Clic</strong></span>
+    </a>
+
+    <div class="usuario" id="area-usuario" hidden>
+        <span id="nome-usuario"></span>
+        <button type="button" class="btn btn-sair" id="btn-sair">
+            Sair
+        </button>
+    </div>
+</header>
+
+<div class="indicador-carregando"
+     id="indicador-carregando"
+     role="status"
+     hidden>
+    Carregando...
+</div>
+
+<div class="notificacoes" id="notificacoes" aria-live="polite"></div>
+
 <div class="layout" id="layout" hidden>
 
     <aside class="menu-lateral">
 
-        <a href="#" class="marca marca-painel">
+        <a href="/" class="marca marca-painel">
             <span class="marca-icone">S&C</span>
             <span>Sabor <strong>& Clic</strong></span>
         </a>
@@ -50,3 +80,11 @@
     <main class="conteudo" id="conteudo"></main>
 
 </div>
+
+{% endblock %}
+
+{% block scripts %}
+<script type="module"
+        src="{{ url_for('static', filename='js/app.js') }}">
+</script>
+{% endblock %}

@@ -1,8 +1,15 @@
-<main class="tela-autenticacao" id="tela-login" hidden>
+
+{% extends "base.html" %}
+
+{% block titulo %}Entrar | Sabor & Clic{% endblock %}
+
+{% block conteudo %}
+
+<main class="tela-autenticacao" id="tela-login">
 
     <section class="autenticacao-card">
 
-        <a href="#" class="voltar-home" id="btn-login-home">
+        <a href="/" class="voltar-home">
             ← Voltar ao início
         </a>
 
@@ -11,6 +18,8 @@
             <h1>Bem-vindo de volta!</h1>
             <p>Acesse sua conta para continuar.</p>
         </div>
+
+        <div id="notificacoes" class="notificacoes" aria-live="polite"></div>
 
         <form id="form-login">
 
@@ -44,14 +53,19 @@
 
         <div class="autenticacao-rodape">
             <p>Ainda não tem uma conta?</p>
-
-            <button type="button"
-                    class="link-botao"
-                    id="btn-ir-cadastro">
+            <a href="/cadastro" class="link-botao">
                 Criar minha conta
-            </button>
+            </a>
         </div>
 
     </section>
 
 </main>
+
+{% endblock %}
+
+{% block scripts %}
+<script type="module"
+        src="{{ url_for('static', filename='js/auth.js') }}">
+</script>
+{% endblock %}

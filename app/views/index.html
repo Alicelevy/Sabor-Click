@@ -5,31 +5,30 @@
 {% block conteudo %}
 
 <header class="topo" id="topo">
-    <a href="#" class="marca" aria-label="Sabor & Clic - Início">
+
+    <a href="/" class="marca" aria-label="Sabor & Clic - Início">
         <span class="marca-icone">S&C</span>
         <span>Sabor <strong>& Clic</strong></span>
     </a>
 
-    <div class="usuario" id="area-usuario" hidden>
-        <span id="nome-usuario"></span>
-        <button type="button" class="btn btn-sair" id="btn-sair">
-            Sair
-        </button>
-    </div>
+    <nav class="menu-topo" aria-label="Menu principal">
+        <a href="/" class="link-menu">Início</a>
+
+        <a href="/login" class="btn btn-secundario">
+            Entrar
+        </a>
+
+        <a href="/cadastro" class="btn btn-primary">
+            Criar conta
+        </a>
+    </nav>
+
 </header>
 
-<div class="indicador-carregando"
-     id="indicador-carregando"
-     role="status"
-     hidden>
-    Carregando...
-</div>
+<main id="conteudo-home">
 
-<div class="notificacoes" id="notificacoes" aria-live="polite"></div>
+    {% include "components/home.html" %}
 
-{% include "components/home.html" %}
-{% include "components/login.html" %}
-{% include "components/cadastro.html" %}
-{% include "components/painel.html" %}
+</main>
 
 {% endblock %}
